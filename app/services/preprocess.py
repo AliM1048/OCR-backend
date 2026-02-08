@@ -26,27 +26,25 @@ def preprocess_image(image: Image.Image) -> np.ndarray:
     # 1. Grayscale
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     
-    # 2. Denoise
-    denoised = cv2.fastNlMeansDenoising(gray, h=10)
+    # 2. Rescale if image is too small (optional, but good for stability)
+    # height, width = gray.shape[:2]
+    # if height < 1000:
+    #    gray = cv2.resize(gray, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
+
+    # 3. Simple thresholding (often better than adaptive for clean scans)
+    # Use Otsu's binarization
+    _, binary = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     
-    # 3. Contrast enhancement using CLAHE
-    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
-    enhanced = clahe.apply(denoised)
+    # Save debug image
+    import time
+    import os
+    os.makedirs("debug_images", exist_ok=True)
+    timestamp = int(time.time() * 1000)
+    save_path = f"debug_images/debug_{timestamp}.png"
+    print(f"Saving debug image to: {os.path.abspath(save_path)}")
+    cv2.imwrite(save_path, binary)
     
-    # 4. Binarization using adaptive threshold
-    binary = cv2.adaptiveThreshold(
-        enhanced,
-        255,
-        cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
-        cv2.THRESH_BINARY,
-        11,
-        2
-    )
-    
-    # 5. Deskew
-    deskewed = deskew_image(binary)
-    
-    return deskewed
+    return binary
 
 
 def deskew_image(image: np.ndarray) -> np.ndarray:

@@ -26,7 +26,7 @@ CHUNK_SIZE = 900
 CHUNK_OVERLAP = 150
 
 # OCR
-TESSERACT_CONFIG = "--oem 3 --psm 6"
+TESSERACT_CONFIG = "--oem 3 --psm 1"
 
 # Ensure directories exist
 os.makedirs(UPLOAD_DIR, exist_ok=True)
